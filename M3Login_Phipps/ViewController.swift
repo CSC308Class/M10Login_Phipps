@@ -22,6 +22,9 @@ class ViewController: UIViewController {
     @IBOutlet weak var loginSuccess: UILabel!
     
     
+    @IBOutlet weak var loginButtonOutlet: UIButton!
+    
+    
     @IBAction func loginConfirm(_ sender: Any) {
         
         /*
@@ -80,10 +83,67 @@ class ViewController: UIViewController {
     }
     
     override func viewDidAppear(_ animated: Bool) {
+        
+        
         super.viewDidAppear(animated)
         loginID.becomeFirstResponder()
     }
 
 
+}
+
+extension ViewController: UITextFieldDelegate{
+    
+    func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
+        
+        //print(#function, textField.text, string)
+        var finalID = loginID.text ?? ""
+        var finalPW = loginPassword.text ?? ""
+        
+        if textField == loginID{
+            guard let range = Range(range, in: finalID) else{
+                return true
+            }
+            finalID = finalID.replacingCharacters(in: range, with: string)
+        } else if textField == loginPassword{
+            guard let range = Range(range, in: finalPW) else{
+                return true
+            }
+            finalPW = finalPW.replacingCharacters(in: range, with: string)
+        }
+        
+        loginButtonOutlet.isEnabled = !finalID.isEmpty && !finalPW.isEmpty
+        
+        return true
+    }
+    
+    func textFieldShouldEndEditing(_ textField: UITextField) -> Bool {
+        
+        if textField == loginID{
+            let cnt = textField.text?.count ?? 0
+            let isValidID = (6...12).contains(cnt)
+            textField.layer.borderWidth = isValidID ? 0 : 2
+            textField.layer.borderColor = isValidID ? nil : UIColor.red.cgColor
+            textField.layer.cornerRadius = isValidID ? 0 : 8
+            textField.tintColor = isValidID ? view.tintColor : .red
+            
+            return isValidID
+        }
+        return true
+    }
+    
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        switch textField{
+        case loginID:
+            loginPassword.becomeFirstResponder()
+        case loginPassword:
+            loginConfirm(self)
+        default:
+            break
+        }
+        
+        print(#function, textField)
+        return false
+    }
 }
 
